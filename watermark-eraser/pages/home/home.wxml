@@ -1,0 +1,164 @@
+<!-- pages/home/home.wxml -->
+<view class="page-container">
+  <!-- 顶部Banner -->
+  <view class="header-banner">
+    <view class="free-badge-top">
+      <text class="free-badge-text">🎉 永久免费 · 视频去水印神器</text>
+    </view>
+    <view class="banner-content">
+      <text class="banner-title">视频去水印</text>
+      <text class="banner-subtitle">支持抖音/快手/豆包/即梦等全平台</text>
+      <view class="banner-free-tag">
+        <text class="tag-text">✅ 完全免费 · 无需注册 · 即用即走</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 主入口：两种输入方式 ====== -->
+  <view class="card main-card">
+    
+    <!-- 方式一：本地视频 -->
+    <view class="input-method local-method" bindtap="chooseLocal">
+      <view class="method-icon-wrap local-icon">
+        <text class="method-emoji">📁</text>
+      </view>
+      <view class="method-info">
+        <text class="method-title">本地视频</text>
+        <text class="method-desc">从手机相册选择视频文件（MP4/MOV等）</text>
+      </view>
+      <view class="method-arrow">
+        <text>›</text>
+      </view>
+      <view class="method-tag free-tag">
+        <text>免费</text>
+      </view>
+    </view>
+
+    <!-- 分割线 -->
+    <view class="divider-row">
+      <view class="divider-line"></view>
+      <text class="divider-text">或者</text>
+      <view class="divider-line"></view>
+    </view>
+
+    <!-- 方式二：在线链接 -->
+    <view class="input-method url-method" bindtap="chooseUrl">
+      <view class="method-icon-wrap url-icon">
+        <text class="method-emoji">🔗</text>
+      </view>
+      <view class="method-info">
+        <text class="method-title">在线视频链接</text>
+        <text class="method-desc">粘贴抖音/快手/小红书等分享链接</text>
+      </view>
+      <view class="method-arrow">
+        <text>›</text>
+      </view>
+      <view class="method-tag free-tag">
+        <text>免费</text>
+      </view>
+    </view>
+
+    <!-- URL 输入框（点击"在线视频链接"后展开） -->
+    <view class="url-input-area {{inputType === 'url' ? 'url-expanded' : ''}}" wx:if="{{inputType === 'url'}}">
+      <view class="input-wrapper">
+        <input
+          class="url-input"
+          type="text"
+          placeholder="{{urlPlaceholder}}"
+          value="{{videoUrl}}"
+          bindinput="onUrlInput"
+          confirm-type="go"
+          bindconfirm="submitUrl"
+          focus="{{focusInput}}"
+        />
+        <button class="paste-btn" bindtap="pasteFromClipboard">📋 粘贴</button>
+      </view>
+      
+      <!-- 快捷平台标签 -->
+      <view class="platform-tags">
+        <text
+          wx:for="{{platformList}}"
+          wx:key="key"
+          class="p-tag {{item.key === 'local' ? 'hide' : ''}}"
+          bindtap="tapPlatform"
+          data-key="{{item.key}}"
+        >{{item.icon}} {{item.name}}</text>
+      </view>
+
+      <button class="btn-submit" bindtap="submitUrl" disabled="{{!videoUrl}}">
+        🔍 解析并去水印
+      </button>
+    </view>
+  </view>
+
+  <!-- ====== 支持平台展示 ====== -->
+  <view class="card platform-section">
+    <text class="section-title">🌐 支持平台</text>
+    <view class="platform-grid">
+      <view
+        wx:for="{{platformList}}"
+        wx:key="key"
+        class="pf-item"
+        bindtap="tapPlatform"
+        data-key="{{item.key}}"
+      >
+        <view class="pf-icon">{{item.icon}}</view>
+        <text class="pf-name">{{item.name}}</text>
+        <text class="pf-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 使用步骤 ====== -->
+  <view class="card steps-section">
+    <text class="section-title">📋 使用方法</text>
+    <view class="step-list">
+      <view class="step-item">
+        <view class="step-num">1</view>
+        <view class="step-content">
+          <text class="step-title">选择视频来源</text>
+          <text class="step-detail">本地相册 或 粘贴在线链接</text>
+        </view>
+        <text class="step-free">免费</text>
+      </view>
+      <view class="step-item">
+        <view class="step-num">2</view>
+        <view class="step-content">
+          <text class="step-title">选择水印位置</text>
+          <text class="step-detail">自动识别或手动框选区域</text>
+        </view>
+        <text class="step-free">免费</text>
+      </view>
+      <view class="step-item">
+        <view class="step-num">3</view>
+        <view class="step-content">
+          <text class="step-title">智能处理</text>
+          <text class="step-detail">AI算法去除视频水印</text>
+        </view>
+        <text class="step-free">免费</text>
+      </view>
+      <view class="step-item step-highlight">
+        <view class="step-num">4</view>
+        <view class="step-content">
+          <text class="step-title">看广告下载</text>
+          <text class="step-detail">观看广告即可免费下载高清无水印视频</text>
+        </view>
+        <text class="step-free step-big">0元</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部广告位 -->
+  <view class="ad-banner" bindtap="onAdTap">
+    <text class="ad-main">💖 免费工具 · 看广告支持我们持续运营</text>
+    <text class="ad-sub">每一次观看都是对我们最大的支持 ❤️</text>
+  </view>
+
+  <!-- 底部保障 -->
+  <view class="bottom-guarantee">
+    <view class="guarantee-item"><text class="g-icon">🔒</text><text>不收费</text></view>
+    <view class="guarantee-item"><text class="g-icon">⚡</text><text>不限次</text></view>
+    <view class="guarantee-item"><text class="g-icon">🎯</text><text>无套路</text></view>
+    <view class="guarantee-item"><text class="g-icon">💎</text><text>高清输出</text></view>
+  </view>
+</view>

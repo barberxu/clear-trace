@@ -1,0 +1,56 @@
+{
+  "appid": "wx84ec7a219135554a",
+  "projectname": "video-watermark-remover",
+  "description": "视频去水印工具 - 抖音/快手/豆包/即梦等全平台支持",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "previewPlainText": false,
+    "minified": true,
+    "newFeature": true,
+    "coverview": true,
+    "node": true,
+    "hybrid": true,
+    "nervures": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "compileHotReLoad": true,
+    "useApiHost": true,
+    "useComponentScope": true,
+    "lazyloadPlaceholderEnable": false,
+    "packNpmManually": false,
+    "enableEngineNative": false,
+    "useIsolateContext": true,
+    "userConfirmedBundleSwitch": false,
+    "prefetch": true,
+    "minifyWXSS": true,
+    "disableUseStrict": false,
+    "minifyWXML": true,
+    "showShadowRootInWxmlPanel": true,
+    "setting": {
+      "urlCheck": false
+    },
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "compileWorklet": false,
+    "packNpmRelationList": [],
+    "localPlugins": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
+  },
+  "condition": {},
+  "compileType": "miniprogram",
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
+}

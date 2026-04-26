@@ -1,0 +1,13 @@
+{
+  "desc": "关于本项目配置的说明",
+  "setting": {
+    "browsingSites": [],
+    "h5Canvas": true
+  },
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

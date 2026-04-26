@@ -1,0 +1,112 @@
+<!-- pages/download/download.wxml -->
+<view class="download-page">
+  <!-- 顶部成功Banner -->
+  <view class="success-banner">
+    <text class="success-icon">✅</text>
+    <text class="success-title">处理完成！</text>
+    <text class="success-subtitle">获取无水印高清视频文件</text>
+  </view>
+
+  <!-- 剩余次数提示 -->
+  <view class="usage-bar">
+    <text class="usage-text">今日剩余: {{dailyLimit - dailyUsed}}/{{dailyLimit}} 次</text>
+    <text class="usage-hint" wx:if="{{needShare}}">⚠️ 次数已用完</text>
+  </view>
+
+  <!-- 视频预览 -->
+  <view class="video-preview-area" wx:if="{{videoSrc}}">
+    <video
+      class="result-video"
+      src="{{videoSrc}}"
+      controls
+      show-center-play-btn
+      show-play-btn
+      object-fit="contain"
+    ></video>
+    
+    <view class="process-info" wx:if="{{processResult}}">
+      <text class="info-item" wx:if="{{processResult.platform}}">📍 来源：{{processResult.platform}}</text>
+      <text class="info-item" wx:if="{{processResult.mode === 'blur'}}">🌫️ 方式：模糊遮盖</text>
+      <text class="info-item" wx:if="{{processResult.mode === 'crop'}}">✂️ 方式：裁剪去除</text>
+      <text class="info-item" wx:if="{{processResult.mode === 'inpaint'}}">✨ 方式：智能填充</text>
+      <text class="info-item" wx:if="{{processResult.processedAt}}">⏰ 时间：{{processResult.processedAt}}</text>
+    </view>
+  </view>
+
+  <!-- 无视频 -->
+  <view class="no-video" wx:if="{{!videoSrc}}">
+    <text class="no-video-icon">📹</text>
+    <text class="no-video-text">暂无视频</text>
+  </view>
+
+  <!-- ====== 解锁/下载区域 ====== -->
+  
+  <!-- 需要分享/看广告解锁 -->
+  <view class="card unlock-card" wx:if="{{needShare && !adWatched}}">
+    <view class="unlock-header">
+      <text class="unlock-title">🔒 解锁下载</text>
+      <text class="unlock-desc">今日免费次数已用完</text>
+    </view>
+    
+    <button class="modal-btn primary" open-type="share" bindtap="onShareTap">
+      📤 分享给好友解锁
+    </button>
+    <button class="modal-btn secondary" bindtap="watchAdUnlock">
+      🎬 看视频广告解锁
+    </button>
+  </view>
+
+  <!-- 已解锁 - 可下载 -->
+  <view class="card download-card" wx:if="{{!needShare || adWatched || shareUnlocked}}">
+    <view class="unlocked-badge">
+      <text>🎉 已解锁 · 可直接下载</text>
+    </view>
+    
+    <button class="btn-save-video" bindtap="saveVideo">
+      📥 保存到相册
+    </button>
+    
+    <view class="download-tips">
+      <text>视频将保存到手机相册「视频」分类</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮行 -->
+  <view class="action-row">
+    <button class="btn-secondary" bindtap="goBackProcess">← 重新处理</button>
+    <button class="btn-secondary" bindtap="goHome">🏠 回首页</button>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-notice">
+    <text>💡 本工具仅供学习交流，请尊重原创版权</text>
+  </view>
+
+  <!-- ====== 次数限制弹窗 ====== -->
+  <view class="modal-overlay" wx:if="{{showLimitModal}}" bindtap="closeModal">
+    <view class="modal-content" catchtap>
+      <view class="modal-icon">🎁</view>
+      <view class="modal-title">今日免费次数已用完</view>
+      <view class="modal-desc">每天可免费使用 {{dailyLimit}} 次</view>
+      <view class="modal-desc sub">分享好友或看广告可继续使用</view>
+      
+      <button class="modal-btn primary" open-type="share" bindtap="onShareTap">
+        📤 分享给好友
+      </button>
+      <button class="modal-btn secondary" bindtap="watchAdUnlock">
+        🎬 看视频广告
+      </button>
+      <button class="modal-btn cancel" bindtap="closeModal">稍后再说</button>
+    </view>
+  </view>
+
+  <!-- ====== 分享成功弹窗 ====== -->
+  <view class="modal-overlay" wx:if="{{showShareModal}}" bindtap="closeModal">
+    <view class="modal-content" catchtap>
+      <view class="modal-icon success">✅</view>
+      <view class="modal-title">分享成功！</view>
+      <view class="modal-desc">感谢分享，已解锁今日使用</view>
+      <button class="modal-btn primary" bindtap="closeModal">立即下载</button>
+    </view>
+  </view>
+</view>

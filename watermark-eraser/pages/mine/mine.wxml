@@ -1,0 +1,87 @@
+<!-- pages/mine/mine.wxml -->
+<view class="mine-page">
+  <!-- 用户信息区 -->
+  <view class="user-header">
+    <view class="user-avatar">
+      <text class="avatar-emoji">🎬</text>
+    </view>
+    <view class="user-info">
+      <text class="user-name">视频去水印用户</text>
+      <view class="free-badge">
+        <text>🎉 永久免费使用</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日使用情况 -->
+  <view class="card today-card">
+    <text class="section-title">📅 今日使用情况</text>
+    <view class="today-stats">
+      <view class="today-item">
+        <text class="today-num">{{dailyUsed}}</text>
+        <text class="today-label">今日已用</text>
+      </view>
+      <view class="today-divider"></view>
+      <view class="today-item">
+        <text class="today-num">{{dailyLimit - dailyUsed}}</text>
+        <text class="today-label">剩余次数</text>
+      </view>
+      <view class="today-divider"></view>
+      <view class="today-item">
+        <text class="today-num">{{dailyLimit}}</text>
+        <text class="today-label">每日限额</text>
+      </view>
+    </view>
+    <view class="usage-bar-wrap">
+      <view class="usage-bar-bg">
+        <view
+          class="usage-bar-fill"
+          style="width: {{(dailyUsed / dailyLimit) * 100}}%"
+        ></view>
+      </view>
+      <text class="usage-bar-text">今日已用 {{dailyUsed}}/{{dailyLimit}} 次</text>
+    </view>
+  </view>
+
+  <!-- 总统计 -->
+  <view class="card stats-card">
+    <text class="section-title">📊 累计数据</text>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-num">{{totalProcessed}}</text>
+        <text class="stat-label">处理视频</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{totalDownloaded}}</text>
+        <text class="stat-label">免费下载</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="card menu-card">
+    <view class="menu-item" bindtap="goHelp">
+      <text class="menu-icon">📖</text>
+      <text class="menu-text">使用帮助</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goFeedback">
+      <text class="menu-icon">💬</text>
+      <text class="menu-text">意见反馈</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goAbout">
+      <text class="menu-icon">ℹ️</text>
+      <text class="menu-text">关于我们</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 裂变提示 -->
+  <view class="share-tip">
+    <view class="share-tip-content">
+      <text class="share-tip-icon">💡</text>
+      <text class="share-tip-text">分享给好友可获得更多免费次数哦~</text>
+    </view>
+  </view>
+</view>

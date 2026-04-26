@@ -1,0 +1,189 @@
+/* pages/download/download.wxss */
+
+.download-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+
+/* ====== 成功Banner ====== */
+.success-banner {
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
+  padding: 40rpx 32rpx;
+  text-align: center;
+}
+.success-icon { display: block; font-size: 64rpx; margin-bottom: 12rpx; }
+.success-title {
+  display: block; font-size: 40rpx; font-weight: 800; color: #fff;
+}
+.success-subtitle {
+  display: block; font-size: 26rpx; color: rgba(255,255,255,0.9); margin-top: 8rpx;
+}
+
+/* ====== 使用次数提示 ====== */
+.usage-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.usage-text { font-size: 24rpx; color: #666; }
+.usage-hint { font-size: 22rpx; color: #FF6B35; font-weight: 600; }
+
+/* ====== 视频预览 ====== */
+.video-preview-area {
+  margin: 24rpx;
+  background: #000;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+.result-video { width: 100%; height: 420rpx; }
+
+.process-info {
+  display: flex; flex-wrap: wrap; gap: 12rpx;
+  padding: 20rpx 24rpx; background: #fafafa;
+}
+.info-item {
+  font-size: 22rpx; color: #666; background: #fff;
+  padding: 8rpx 16rpx; border-radius: 10rpx;
+  border: 1rpx solid #eee;
+}
+
+/* 无视频 */
+.no-video {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80rpx 0;
+  background: #111; margin: 24rpx; border-radius: 20rpx;
+}
+.no-video-icon { font-size: 72rpx; margin-bottom: 16rpx; }
+.no-video-text { font-size: 28rpx; color: #888; }
+
+/* ====== 卡片通用 ====== */
+.card {
+  margin: 24rpx; background: #fff; border-radius: 24rpx;
+  padding: 36rpx; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+
+/* ====== 解锁卡片 ====== */
+.unlock-header { text-align: center; margin-bottom: 28rpx; }
+.unlock-title { display: block; font-size: 34rpx; font-weight: 700; color: #333; }
+.unlock-desc { display: block; font-size: 25rpx; color: #999; margin-top: 8rpx; }
+
+/* ====== 已解锁下载 ====== */
+.unlocked-badge {
+  text-align: center; margin-bottom: 24rpx;
+  background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+  padding: 16rpx; border-radius: 14rpx;
+}
+.unlocked-badge text { font-size: 28rpx; color: #2E7D32; font-weight: 600; }
+
+.btn-save-video {
+  width: 100%;
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
+  color: #fff;
+  border: none;
+  border-radius: 56rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 28rpx rgba(76,175,80,0.3);
+}
+.btn-save-video::after { border: none; }
+
+.download-tips { text-align: center; margin-top: 20rpx; }
+.download-tips text { font-size: 23rpx; color: #999; }
+
+/* ====== 操作按钮行 ====== */
+.action-row {
+  display: flex; gap: 20rpx; padding: 0 24rpx; margin-top: 12rpx;
+}
+.btn-secondary {
+  flex: 1;
+  background: #fff; color: #FF6B35;
+  border: 2rpx solid #FF6B35;
+  border-radius: 44rpx;
+  font-size: 27rpx; font-weight: 600;
+  padding: 22rpx 0;
+}
+.btn-secondary::after { border: none; }
+.btn-secondary:active { background: #FFF5F0; }
+
+/* ====== 底部提示 ====== */
+.bottom-notice {
+  padding: 40rpx 32rpx; text-align: center;
+}
+.bottom-notice text { font-size: 22rpx; color: #bbb; }
+
+/* ====== 弹窗样式 ====== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  width: 580rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 48rpx 36rpx;
+  text-align: center;
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-icon {
+  font-size: 72rpx;
+  margin-bottom: 24rpx;
+}
+.modal-icon.success { color: #4CAF50; }
+.modal-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+.modal-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+.modal-desc.sub {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 32rpx;
+}
+
+.modal-btn {
+  width: 100%;
+  margin-top: 20rpx;
+  border: none;
+  border-radius: 48rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 26rpx;
+}
+.modal-btn::after { border: none; }
+.modal-btn.primary {
+  background: linear-gradient(135deg, #FF6B35, #FF8C42);
+  color: #fff;
+  box-shadow: 0 6rpx 20rpx rgba(255,107,53,0.3);
+}
+.modal-btn.secondary {
+  background: #f5f5f5;
+  color: #666;
+}
+.modal-btn.cancel {
+  background: transparent;
+  color: #999;
+  font-size: 26rpx;
+  margin-top: 12rpx;
+}

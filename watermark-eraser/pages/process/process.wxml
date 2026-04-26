@@ -1,0 +1,162 @@
+<!-- pages/process/process.wxml -->
+<view class="process-page">
+  <!-- 免费提示条 + 剩余次数 -->
+  <view class="free-bar">
+    <view class="free-left">
+      <text class="free-bar-text">🎉 视频去水印免费使用</text>
+    </view>
+    <view class="free-right">
+      <text class="count-text">今日剩余: {{dailyLimit - dailyUsed}}/{{dailyLimit}}</text>
+    </view>
+  </view>
+
+  <!-- ====== 视频预览区 ====== -->
+  <view class="video-wrapper">
+    <!-- URL 解析中 -->
+    <view class="video-container resolving-state" wx:if="{{isResolving}}">
+      <view class="resolving-content">
+        <text class="resolving-icon">🔍</text>
+        <text class="resolving-text">{{processStatusText || '正在解析视频链接...'}}</text>
+        <view class="resolving-dots">
+          <text class="dot dot1">●</text>
+          <text class="dot dot2">●</text>
+          <text class="dot dot3">●</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 正常视频播放 -->
+    <view class="video-container" wx:if="{{!isResolving && videoSrc}}">
+      <!-- 平台标签 -->
+      <view class="platform-badge" wx:if="{{platformName}}">
+        <text>{{platformName}}</text>
+      </view>
+
+      <!-- 视频播放器 - 不要在这里绑定触摸事件！ -->
+      <video
+        id="processVideo"
+        class="preview-video"
+        src="{{videoSrc}}"
+        controls
+        show-center-play-btn
+        show-play-btn
+        enable-progress-gesture
+        object-fit="contain"
+        bindloadedmetadata="onVideoLoaded"
+        binderror="onVideoError"
+        bindplay="onVideoPlay"
+        initial-time="0"
+        autoplay="{{false}}"
+      ></video>
+
+      <!-- 水印遮罩层 - 单独的层，不拦截视频点击 -->
+      <view
+        class="watermark-mask"
+        wx:if="{{maskStyle.show}}"
+        style="left: {{maskStyle.left}}px; top: {{maskStyle.top}}px; width: {{maskStyle.width}}px; height: {{maskStyle.height}}px;"
+      >
+        <view class="mask-border"></view>
+        <view class="mask-label">水印区域</view>
+      </view>
+    </view>
+
+    <!-- 无视频 -->
+    <view class="video-container empty-state" wx:if="{{!isResolving && !videoSrc}}">
+      <text class="empty-icon">📹</text>
+      <text class="empty-text">暂无视频</text>
+      <button class="btn-reselect" bindtap="reSelectVideo">重新选择视频</button>
+    </view>
+  </view>
+
+  <!-- ====== 水印位置选择 ====== -->
+  <view class="card pos-card">
+    <text class="card-title">📍 选择水印位置</text>
+    <view class="pos-grid">
+      <view
+        wx:for="{{positionList}}"
+        wx:key="key"
+        class="pos-item {{selectedPosition === item.key ? 'pos-active' : ''}}"
+        bindtap="selectPosition"
+        data-key="{{item.key}}"
+      >
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 处理方式 ====== -->
+  <view class="card mode-card">
+    <text class="card-title">🔧 处理方式</text>
+    <view class="mode-list">
+      <view
+        wx:for="{{modeList}}"
+        wx:key="key"
+        class="mode-item {{processMode === item.key ? 'mode-active' : ''}}"
+        bindtap="selectMode"
+        data-mode="{{item.key}}"
+      >
+        <text class="mode-name">{{item.name}}</text>
+        <text class="mode-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 处理进度 ====== -->
+  <view class="card progress-card" wx:if="{{isProcessing}}">
+    <view class="progress-area">
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{processProgress}}%"></view>
+      </view>
+      <text class="progress-pct">{{processProgress}}%</text>
+    </view>
+    <text class="progress-status">{{processStatusText}}</text>
+  </view>
+
+  <!-- ====== 操作按钮 ====== -->
+  <view class="action-area" wx:if="{{!isProcessing}}">
+    <button class="btn-process" bindtap="startProcess">
+      🚀 开始去水印处理
+    </button>
+    <view class="action-hint" wx:if="{{!needShare}}">
+      <text>💡 今日剩余 {{dailyLimit - dailyUsed}} 次免费机会</text>
+    </view>
+    <view class="action-hint limit-hint" wx:if="{{needShare}}">
+      <text>⚠️ 今日免费次数已用完，分享好友或看广告可继续使用</text>
+    </view>
+  </view>
+
+  <!-- 返回 -->
+  <view class="back-btn" bindtap="goHome">
+    <text>← 返回首页重新选择</text>
+  </view>
+
+  <!-- ====== 次数限制弹窗 ====== -->
+  <view class="modal-overlay" wx:if="{{showLimitModal}}" bindtap="closeModal">
+    <view class="modal-content limit-modal" catchtap>
+      <view class="modal-icon">🎁</view>
+      <view class="modal-title">今日免费次数已用完</view>
+      <view class="modal-desc">
+        每天可免费使用 {{dailyLimit}} 次，已使用 {{dailyUsed}} 次
+      </view>
+      <view class="modal-desc sub">分享给好友或观看广告可继续使用</view>
+      
+      <button class="modal-btn primary" open-type="share" bindtap="onShareTap">
+        📤 分享给好友解锁
+      </button>
+      <button class="modal-btn secondary" bindtap="watchAdUnlock">
+        🎬 看视频广告解锁
+      </button>
+      <button class="modal-btn cancel" bindtap="closeModal">稍后再说</button>
+    </view>
+  </view>
+
+  <!-- ====== 分享成功弹窗 ====== -->
+  <view class="modal-overlay" wx:if="{{showShareModal}}" bindtap="closeModal">
+    <view class="modal-content share-modal" catchtap>
+      <view class="modal-icon success">✅</view>
+      <view class="modal-title">分享成功！</view>
+      <view class="modal-desc">感谢分享，已为您解锁今日无限使用</view>
+      <button class="modal-btn primary" bindtap="closeModal">立即使用</button>
+    </view>
+  </view>
+</view>
