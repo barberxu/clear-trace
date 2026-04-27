@@ -1,4 +1,4 @@
-// pages/process/process.js
+// pages/process/process.js - 视频处理页（完整重写，修复文件损坏）
 const app = getApp();
 
 // 水印位置预设（相对于视频画面比例 0-1）
@@ -14,15 +14,15 @@ const POSITION_PRESETS = {
 
 // 各平台默认水印位置
 const PLATFORM_DEFAULT_POS = {
-  douyin:     'bottom-right',
-  kuaishou:   'bottom-right',
-  xiaohongshu:'bottom-right',
-  bilibili:   'top-right',
-  doubao:     'bottom-right',
-  jimeng:     'bottom-full',
-  weibo:      'bottom-left',
-  local:      'bottom-right',
-  direct:     'bottom-right',
+  douyin: 'bottom-right',
+  kuaishou: 'bottom-right',
+  xiaohongshu: 'bottom-right',
+  bilibili: 'top-right',
+  doubao: 'bottom-right',
+  jimeng: 'bottom-full',
+  weibo: 'bottom-left',
+  local: 'bottom-right',
+  direct: 'bottom-right',
 };
 
 // 每日免费次数
@@ -31,7 +31,6 @@ const STORAGE_KEY = 'watermark_usage';
 
 Page({
   data: {
-    // 视频信息
     videoType: '',
     videoSrc: '',
     platformName: '',
@@ -66,13 +65,13 @@ Page({
     displayRect: null,
     maskStyle: { left: 0, top: 0, width: 0, height: 0, show: false },
     
-    // ====== 裂变相关 ======
-    dailyUsed: 0,        // 今日已用次数
+    // 使用次数相关
+    dailyUsed: 0,
     dailyLimit: DAILY_FREE_LIMIT,
-    needShare: false,    // 是否需要分享解锁
-    shareUnlocked: false, // 今日是否已分享解锁
-    showShareModal: false, // 显示分享弹窗
-    showLimitModal: false, // 显示次数限制弹窗
+    needShare: false,
+    shareUnlocked: false,
+    showShareModal: false,
+    showLimitModal: false,
   },
 
   onLoad(options) {
@@ -80,9 +79,16 @@ Page({
     this.loadVideoData(options);
   },
 
+  onReady() {
+    // 页面初次渲染完成，获取视频容器尺寸
+    if (this.data.videoSrc && !this.data.isResolving) {
+      setTimeout(() => this.getVideoDisplayRect(), 800);
+    }
+  },
+
   onShow() {
-    if (this.data.videoSrc && !this.data.showCustomRect) {
-      setTimeout(() => this.updateMaskFromPreset(), 500);
+    if (this.data.videoSrc && this.data.maskStyle.show === false) {
+      setTimeout(() => this.updateMaskFromPreset(), 600);
     }
   },
 
@@ -98,7 +104,6 @@ Page({
           shareUnlocked: stored.shareUnlocked || false,
         });
       } else {
-        // 新的一天，重置
         wx.setStorageSync(STORAGE_KEY, { date: today, count: 0, shareUnlocked: false });
         this.setData({ dailyUsed: 0, shareUnlocked: false });
       }
@@ -115,20 +120,18 @@ Page({
     this.setData({ needShare });
   },
 
-  // 记录一次使用
   recordUsage() {
     try {
       const today = new Date().toDateString();
       const stored = wx.getStorageSync(STORAGE_KEY);
-      const newCount = (stored?.count || 0) + 1;
+      const newCount = (stored && stored.count || 0) + 1;
       
       wx.setStorageSync(STORAGE_KEY, {
         date: today,
         count: newCount,
-        shareUnlocked: stored?.shareUnlocked || false,
+        shareUnlocked: (stored && stored.shareUnlocked) || false,
       });
       
-      // 更新总统计
       const totalStats = wx.getStorageSync('totalStats') || {};
       totalStats.processed = (totalStats.processed || 0) + 1;
       wx.setStorageSync('totalStats', totalStats);
@@ -159,11 +162,12 @@ Page({
     });
 
     if (videoData.type === 'local') {
-      console.log('本地视频路径:', videoData.path);
       this.setData({
         videoSrc: videoData.path,
         isResolving: false,
       });
+      // 延迟获取容器尺寸
+      setTimeout(() => this.getVideoDisplayRect(), 800);
     } else if (videoData.type === 'url') {
       this.setData({
         isResolving: true,
@@ -173,43 +177,64 @@ Page({
     }
   },
 
-  // URL 解析（模拟）
+  // URL 解析（模拟，真实需要后端API）
   resolveVideoUrl(url, platform) {
+    // 模拟解析延迟
     setTimeout(() => {
+      // 实际场景：需要后端API解析短链接、提取真实视频URL
+      // 当前模拟：直接使用原始URL作为视频源
       this.setData({
         isResolving: false,
         videoSrc: url,
         processStatusText: '',
       });
+      
+      // 注意：直接使用分享短链接可能无法播放
+      // 真实上线需要后端解析出.mp4直链
       wx.showToast({ title: '链接已识别', icon: 'success' });
-    }, 1200);
+      setTimeout(() => this.getVideoDisplayRect(), 800);
+    }, 1500);
   },
 
   // ====== 视频播放器事件 ======
   onVideoLoaded(e) {
     console.log('视频加载成功:', e.detail);
-    setTimeout(() => this.getVideoDisplayRect(), 500);
+    setTimeout(() => this.getVideoDisplayRect(), 300);
   },
 
   onVideoError(e) {
     console.error('视频加载失败:', e.detail);
     this.setData({ isResolving: false });
-    wx.showToast({ title: '视频加载失败', icon: 'none' });
-  },
-
-  onVideoPlay(e) {
-    console.log('视频开始播放');
+    
+    // URL类型视频可能无法直接播放
+    if (this.data.videoType === 'url') {
+      wx.showModal({
+        title: '视频加载失败',
+        content: '在线视频链接可能需要后端解析。当前为演示模式，将使用模拟处理流程。',
+        confirmText: '继续演示',
+        cancelText: '返回',
+        confirmColor: '#FF6B35',
+        success: (res) => {
+          if (!res.confirm) {
+            wx.navigateBack();
+          }
+        }
+      });
+    } else {
+      wx.showToast({ title: '视频加载失败，请重新选择', icon: 'none' });
+    }
   },
 
   getVideoDisplayRect() {
     const query = wx.createSelectorQuery();
-    query.select('.video-container').boundingClientRect((rect) => {
-      if (rect && rect.width > 0) {
-        console.log('视频容器尺寸:', rect.width, 'x', rect.height);
-        this.setData({ displayRect: rect });
+    query.select('.video-container').boundingClientRect();
+    query.exec((res) => {
+      if (res && res[0] && res[0].width > 0) {
+        console.log('视频容器尺寸:', res[0].width, 'x', res[0].height);
+        this.setData({ displayRect: res[0] });
         this.updateMaskFromPreset();
       }
-    }).exec();
+    });
   },
 
   // ====== 位置选择 ======
@@ -245,7 +270,7 @@ Page({
     this.setData({ processMode: e.currentTarget.dataset.mode });
   },
 
-  // ====== 开始处理（核心裂变逻辑）======
+  // ====== 开始处理 ======
   startProcess() {
     if (this.data.isProcessing) return;
 
@@ -261,29 +286,29 @@ Page({
       return;
     }
 
-    // 记录使用
     this.recordUsage();
 
-    // 开始处理
     this.setData({
       isProcessing: true,
       processProgress: 0,
       processStatusText: '正在分析视频帧...',
     });
 
+    // 模拟处理过程
+    // 真实场景：需调用后端API进行FFmpeg视频处理
     const stages = [
-      { at: 15,  text: '正在提取视频帧...' },
-      { at: 30,  text: '正在识别水印区域...' },
-      { at: 50,  text: 'AI智能去除水印中...' },
-      { at: 70,  text: '正在逐帧修复背景...' },
-      { at: 85,  text: '正在合成输出视频...' },
-      { at: 98,  text: '即将完成...' },
+      { at: 10,  text: '正在提取视频帧...' },
+      { at: 25,  text: '正在识别水印区域...' },
+      { at: 45,  text: 'AI智能去除水印中...' },
+      { at: 65,  text: '正在逐帧修复背景...' },
+      { at: 82,  text: '正在合成输出视频...' },
+      { at: 96,  text: '即将完成...' },
     ];
 
     let progress = 0;
     let stageIdx = 0;
     const timer = setInterval(() => {
-      progress += Math.random() * 8 + 2;
+      progress += Math.random() * 6 + 2;
       if (progress >= 100) progress = 100;
 
       while (stageIdx < stages.length && progress >= stages[stageIdx].at) {
@@ -297,7 +322,7 @@ Page({
         clearInterval(timer);
         this.onProcessComplete();
       }
-    }, 300);
+    }, 350);
   },
 
   onProcessComplete() {
@@ -321,13 +346,12 @@ Page({
     }, 1000);
   },
 
-  // ====== 裂变分享 ======
+  // ====== 分享与广告解锁 ======
   onShareTap() {
     this.setData({ showLimitModal: false, showShareModal: true });
   },
 
   onShareAppMessage() {
-    // 分享成功后解锁
     this.unlockByShare();
     return {
       title: '发现一个超好用的视频去水印工具，抖音快手都能用！',
@@ -360,30 +384,17 @@ Page({
   // 看视频广告解锁
   watchAdUnlock() {
     this.setData({ showLimitModal: false });
-    
-    const videoAd = wx.createRewardedVideoAd({
-      adUnitId: 'YOUR_AD_UNIT_ID',
-    });
 
-    videoAd.onClose((res) => {
-      if (res && res.isEnded) {
+    app.showRewardedVideoAd().then((res) => {
+      if (res.isEnded) {
         this.unlockByShare();
-      } else {
-        wx.showToast({ title: '需完整观看广告', icon: 'none' });
-      }
-    });
-
-    videoAd.onError(() => {
-      wx.showModal({
-        title: '广告暂不可用',
-        content: '是否直接解锁？（演示模式）',
-        success: (res) => {
-          if (res.confirm) this.unlockByShare();
+        if (res.demo) {
+          wx.showToast({ title: '演示模式：已解锁', icon: 'success' });
         }
-      });
+      }
+    }).catch(() => {
+      wx.showToast({ title: '需完整观看广告', icon: 'none' });
     });
-
-    videoAd.show().catch(() => videoAd.load().then(() => videoAd.show()));
   },
 
   closeModal() {
@@ -396,6 +407,7 @@ Page({
   },
 
   reSelectVideo() {
+    app.globalData.currentVideo = null;
     wx.navigateBack({ delta: 1 });
   },
 });

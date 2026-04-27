@@ -1,4 +1,4 @@
-// pages/download/download.js
+// pages/download/download.js - 下载页（重写，使用全局广告实例）
 const app = getApp();
 const DAILY_FREE_LIMIT = 3;
 const STORAGE_KEY = 'watermark_usage';
@@ -9,27 +9,23 @@ Page({
     platformName: '',
     processResult: null,
     
-    // 裂变状态
     dailyUsed: 0,
     dailyLimit: DAILY_FREE_LIMIT,
     needShare: false,
     shareUnlocked: false,
-    
-    // 广告状态
     adWatched: false,
     adLoading: false,
     
-    // 弹窗
     showLimitModal: false,
     showShareModal: false,
   },
 
-  onLoad(options) {
+  onLoad() {
     this.checkDailyUsage();
     this.loadProcessResult();
   },
 
-  // ====== 检查每日使用次数 ======
+  // ====== 每日使用次数 ======
   checkDailyUsage() {
     try {
       const today = new Date().toDateString();
@@ -66,6 +62,8 @@ Page({
         videoSrc: result.src,
         platformName: result.platform || '视频',
       });
+    } else {
+      wx.showToast({ title: '暂无处理结果', icon: 'none' });
     }
   },
 
@@ -104,50 +102,24 @@ Page({
     }
   },
 
-  // ====== 看广告解锁 ======
+  // ====== 看广告解锁（使用全局广告实例）======
   watchAdUnlock() {
     this.setData({ showLimitModal: false, adLoading: true });
     
-    const videoAd = wx.createRewardedVideoAd({
-      adUnitId: 'YOUR_REWARDED_AD_UNIT_ID',
-    });
-
-    videoAd.onClose((res) => {
+    app.showRewardedVideoAd().then((res) => {
       this.setData({ adLoading: false });
-      if (res && res.isEnded) {
+      if (res.isEnded) {
         this.setData({ adWatched: true, needShare: false });
         wx.showToast({ title: '✅ 广告观看完成，已解锁', icon: 'success' });
-      } else {
-        wx.showToast({ title: '需完整观看广告', icon: 'none' });
       }
-    });
-
-    videoAd.onError((err) => {
+    }).catch(() => {
       this.setData({ adLoading: false });
-      console.error('广告加载失败:', err);
-      
-      // 演示模式
-      wx.showModal({
-        title: '提示',
-        content: '广告暂不可用（演示模式），是否直接解锁？',
-        success: (res) => {
-          if (res.confirm) {
-            this.setData({ adWatched: true, needShare: false });
-          }
-        }
-      });
-    });
-
-    videoAd.show().catch(() => {
-      videoAd.load().then(() => videoAd.show()).catch(() => {
-        this.setData({ adLoading: false });
-      });
+      wx.showToast({ title: '需完整观看广告', icon: 'none' });
     });
   },
 
   // ====== 保存视频 ======
   saveVideo() {
-    // 检查是否需要分享/看广告
     if (this.data.needShare) {
       this.setData({ showLimitModal: true });
       return;
@@ -165,6 +137,10 @@ Page({
       filePath: filePath,
       success: () => {
         wx.hideLoading();
+        
+        // 记录下载统计
+        this.recordUsage();
+        
         wx.showModal({
           title: '🎉 保存成功！',
           content: '无水印视频已保存到相册，去分享给朋友看看吧~',
@@ -172,17 +148,16 @@ Page({
           confirmText: '太棒了',
           confirmColor: '#FF6B35',
         });
-        
-        // 记录使用
-        this.recordUsage();
       },
       fail: (err) => {
         wx.hideLoading();
+        
         if (err.errMsg && (err.errMsg.indexOf('auth deny') !== -1 || err.errMsg.indexOf('authorize') !== -1)) {
           wx.showModal({
             title: '需要相册权限',
-            content: '请在设置中允许访问相册',
+            content: '请在设置中允许访问相册，才能保存视频',
             confirmText: '去设置',
+            confirmColor: '#FF6B35',
             success: (res) => {
               if (res.confirm) wx.openSetting();
             }
@@ -198,15 +173,14 @@ Page({
     try {
       const today = new Date().toDateString();
       const stored = wx.getStorageSync(STORAGE_KEY);
-      const newCount = (stored?.count || 0) + 1;
+      const newCount = (stored && stored.count || 0) + 1;
       
       wx.setStorageSync(STORAGE_KEY, {
         date: today,
         count: newCount,
-        shareUnlocked: stored?.shareUnlocked || false,
+        shareUnlocked: (stored && stored.shareUnlocked) || false,
       });
       
-      // 更新总统计
       const totalStats = wx.getStorageSync('totalStats') || {};
       totalStats.downloaded = (totalStats.downloaded || 0) + 1;
       wx.setStorageSync('totalStats', totalStats);

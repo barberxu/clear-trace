@@ -14,10 +14,9 @@
     </view>
   </view>
 
-  <!-- ====== 主入口：两种输入方式 ====== -->
+  <!-- 主入口卡片 -->
   <view class="card main-card">
-    
-    <!-- 方式一：本地视频 -->
+    <!-- 本地视频 -->
     <view class="input-method local-method" bindtap="chooseLocal">
       <view class="method-icon-wrap local-icon">
         <text class="method-emoji">📁</text>
@@ -26,12 +25,8 @@
         <text class="method-title">本地视频</text>
         <text class="method-desc">从手机相册选择视频文件（MP4/MOV等）</text>
       </view>
-      <view class="method-arrow">
-        <text>›</text>
-      </view>
-      <view class="method-tag free-tag">
-        <text>免费</text>
-      </view>
+      <view class="method-arrow"><text>›</text></view>
+      <view class="method-tag free-tag"><text>免费</text></view>
     </view>
 
     <!-- 分割线 -->
@@ -41,7 +36,7 @@
       <view class="divider-line"></view>
     </view>
 
-    <!-- 方式二：在线链接 -->
+    <!-- 在线链接 -->
     <view class="input-method url-method" bindtap="chooseUrl">
       <view class="method-icon-wrap url-icon">
         <text class="method-emoji">🔗</text>
@@ -50,15 +45,11 @@
         <text class="method-title">在线视频链接</text>
         <text class="method-desc">粘贴抖音/快手/小红书等分享链接</text>
       </view>
-      <view class="method-arrow">
-        <text>›</text>
-      </view>
-      <view class="method-tag free-tag">
-        <text>免费</text>
-      </view>
+      <view class="method-arrow"><text>›</text></view>
+      <view class="method-tag free-tag"><text>免费</text></view>
     </view>
 
-    <!-- URL 输入框（点击"在线视频链接"后展开） -->
+    <!-- URL 输入区域 -->
     <view class="url-input-area {{inputType === 'url' ? 'url-expanded' : ''}}" wx:if="{{inputType === 'url'}}">
       <view class="input-wrapper">
         <input
@@ -71,7 +62,10 @@
           bindconfirm="submitUrl"
           focus="{{focusInput}}"
         />
-        <button class="paste-btn" bindtap="pasteFromClipboard">📋 粘贴</button>
+        <view class="input-actions">
+          <text class="clear-btn" wx:if="{{videoUrl}}" bindtap="clearUrl">✕</text>
+          <text class="paste-btn" bindtap="pasteFromClipboard">📋 粘贴</text>
+        </view>
       </view>
       
       <!-- 快捷平台标签 -->
@@ -91,7 +85,7 @@
     </view>
   </view>
 
-  <!-- ====== 支持平台展示 ====== -->
+  <!-- 支持平台展示 -->
   <view class="card platform-section">
     <text class="section-title">🌐 支持平台</text>
     <view class="platform-grid">
@@ -109,7 +103,7 @@
     </view>
   </view>
 
-  <!-- ====== 使用步骤 ====== -->
+  <!-- 使用步骤 -->
   <view class="card steps-section">
     <text class="section-title">📋 使用方法</text>
     <view class="step-list">
@@ -146,12 +140,6 @@
         <text class="step-free step-big">0元</text>
       </view>
     </view>
-  </view>
-
-  <!-- 底部广告位 -->
-  <view class="ad-banner" bindtap="onAdTap">
-    <text class="ad-main">💖 免费工具 · 看广告支持我们持续运营</text>
-    <text class="ad-sub">每一次观看都是对我们最大的支持 ❤️</text>
   </view>
 
   <!-- 底部保障 -->

@@ -11,6 +11,9 @@
         <text>🎉 永久免费使用</text>
       </view>
     </view>
+    <button class="share-btn" open-type="share">
+      📤 分享
+    </button>
   </view>
 
   <!-- 今日使用情况 -->
@@ -23,7 +26,7 @@
       </view>
       <view class="today-divider"></view>
       <view class="today-item">
-        <text class="today-num">{{dailyLimit - dailyUsed}}</text>
+        <text class="today-num {{dailyLimit - dailyUsed <= 0 ? 'num-warn' : ''}}">{{dailyLimit - dailyUsed < 0 ? 0 : dailyLimit - dailyUsed}}</text>
         <text class="today-label">剩余次数</text>
       </view>
       <view class="today-divider"></view>
@@ -35,11 +38,11 @@
     <view class="usage-bar-wrap">
       <view class="usage-bar-bg">
         <view
-          class="usage-bar-fill"
-          style="width: {{(dailyUsed / dailyLimit) * 100}}%"
+          class="usage-bar-fill {{dailyUsed >= dailyLimit ? 'bar-full' : ''}}"
+          style="width: {{(dailyUsed / dailyLimit) * 100 > 100 ? 100 : (dailyUsed / dailyLimit) * 100}}%"
         ></view>
       </view>
-      <text class="usage-bar-text">今日已用 {{dailyUsed}}/{{dailyLimit}} 次</text>
+      <text class="usage-bar-text">今日已用 {{dailyUsed}}/{{dailyLimit}} 次 {{shareUnlocked ? '· 已分享解锁' : ''}}</text>
     </view>
   </view>
 
@@ -75,9 +78,14 @@
       <text class="menu-text">关于我们</text>
       <text class="menu-arrow">›</text>
     </view>
+    <view class="menu-item" bindtap="clearData">
+      <text class="menu-icon">🗑️</text>
+      <text class="menu-text menu-text-warn">清除本地数据</text>
+      <text class="menu-arrow">›</text>
+    </view>
   </view>
 
-  <!-- 裂变提示 -->
+  <!-- 分享提示 -->
   <view class="share-tip">
     <view class="share-tip-content">
       <text class="share-tip-icon">💡</text>

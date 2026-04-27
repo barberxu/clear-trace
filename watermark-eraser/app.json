@@ -32,6 +32,14 @@
       }
     ]
   },
+  "requiredPrivateInfos": [
+    "chooseMedia"
+  ],
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "用于保存处理后的视频到相册"
+    }
+  },
   "usingComponents": {},
   "style": "v2",
   "sitemapLocation": "sitemap.json",

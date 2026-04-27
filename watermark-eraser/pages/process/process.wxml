@@ -1,6 +1,6 @@
 <!-- pages/process/process.wxml -->
 <view class="process-page">
-  <!-- 免费提示条 + 剩余次数 -->
+  <!-- 免费提示条 -->
   <view class="free-bar">
     <view class="free-left">
       <text class="free-bar-text">🎉 视频去水印免费使用</text>
@@ -10,7 +10,7 @@
     </view>
   </view>
 
-  <!-- ====== 视频预览区 ====== -->
+  <!-- 视频预览区 -->
   <view class="video-wrapper">
     <!-- URL 解析中 -->
     <view class="video-container resolving-state" wx:if="{{isResolving}}">
@@ -32,7 +32,7 @@
         <text>{{platformName}}</text>
       </view>
 
-      <!-- 视频播放器 - 不要在这里绑定触摸事件！ -->
+      <!-- 视频播放器 -->
       <video
         id="processVideo"
         class="preview-video"
@@ -44,12 +44,11 @@
         object-fit="contain"
         bindloadedmetadata="onVideoLoaded"
         binderror="onVideoError"
-        bindplay="onVideoPlay"
         initial-time="0"
         autoplay="{{false}}"
       ></video>
 
-      <!-- 水印遮罩层 - 单独的层，不拦截视频点击 -->
+      <!-- 水印遮罩层 -->
       <view
         class="watermark-mask"
         wx:if="{{maskStyle.show}}"
@@ -68,7 +67,7 @@
     </view>
   </view>
 
-  <!-- ====== 水印位置选择 ====== -->
+  <!-- 水印位置选择 -->
   <view class="card pos-card">
     <text class="card-title">📍 选择水印位置</text>
     <view class="pos-grid">
@@ -84,7 +83,7 @@
     </view>
   </view>
 
-  <!-- ====== 处理方式 ====== -->
+  <!-- 处理方式 -->
   <view class="card mode-card">
     <text class="card-title">🔧 处理方式</text>
     <view class="mode-list">
@@ -101,7 +100,7 @@
     </view>
   </view>
 
-  <!-- ====== 处理进度 ====== -->
+  <!-- 处理进度 -->
   <view class="card progress-card" wx:if="{{isProcessing}}">
     <view class="progress-area">
       <view class="progress-track">
@@ -112,7 +111,7 @@
     <text class="progress-status">{{processStatusText}}</text>
   </view>
 
-  <!-- ====== 操作按钮 ====== -->
+  <!-- 操作按钮 -->
   <view class="action-area" wx:if="{{!isProcessing}}">
     <button class="btn-process" bindtap="startProcess">
       🚀 开始去水印处理
@@ -130,7 +129,7 @@
     <text>← 返回首页重新选择</text>
   </view>
 
-  <!-- ====== 次数限制弹窗 ====== -->
+  <!-- 次数限制弹窗 -->
   <view class="modal-overlay" wx:if="{{showLimitModal}}" bindtap="closeModal">
     <view class="modal-content limit-modal" catchtap>
       <view class="modal-icon">🎁</view>
@@ -150,7 +149,7 @@
     </view>
   </view>
 
-  <!-- ====== 分享成功弹窗 ====== -->
+  <!-- 分享成功弹窗 -->
   <view class="modal-overlay" wx:if="{{showShareModal}}" bindtap="closeModal">
     <view class="modal-content share-modal" catchtap>
       <view class="modal-icon success">✅</view>
