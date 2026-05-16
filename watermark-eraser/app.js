@@ -5,6 +5,8 @@ App({
     processResult: null,   // 处理结果
     adWatched: false,      // 是否已观看广告
     rewardedVideoAd: null, // 激励视频广告实例（全局复用）
+    apiBase: 'https://clear-trace-api-vvtvfjkgqq.cn-hangzhou.fcapp.run',
+    useRealApi: false,     // 切换：true=真实API，false=mock演示
   },
 
   onLaunch() {

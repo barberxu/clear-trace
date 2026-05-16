@@ -177,23 +177,69 @@ Page({
     }
   },
 
-  // URL 解析（模拟，真实需要后端API）
+  // ====== API 配置 ======
+  // 切换模式：设为 true 使用真实 API，设为 false 使用 mock
+  get USE_REAL_API() {
+    return false; // TODO: API 部署后改为 true
+  },
+
+  get API_BASE() {
+    return 'https://clear-trace-api-vvtvfjkgqq.cn-hangzhou.fcapp.run';
+  },
+
+  // URL 解析
   resolveVideoUrl(url, platform) {
-    // 模拟解析延迟
-    setTimeout(() => {
-      // 实际场景：需要后端API解析短链接、提取真实视频URL
-      // 当前模拟：直接使用原始URL作为视频源
-      this.setData({
-        isResolving: false,
-        videoSrc: url,
-        processStatusText: '',
-      });
-      
-      // 注意：直接使用分享短链接可能无法播放
-      // 真实上线需要后端解析出.mp4直链
-      wx.showToast({ title: '链接已识别', icon: 'success' });
-      setTimeout(() => this.getVideoDisplayRect(), 800);
-    }, 1500);
+    this.setData({ processStatusText: '正在解析链接...' });
+
+    // Mock 模式：模拟解析过程
+    if (!this.USE_REAL_API) {
+      setTimeout(() => {
+        this.setData({
+          isResolving: false,
+          videoSrc: url,
+          processStatusText: '',
+        });
+        wx.showToast({ title: '链接解析成功（演示模式）', icon: 'success' });
+        setTimeout(() => this.getVideoDisplayRect(), 800);
+      }, 1500);
+      return;
+    }
+
+    // 真实 API 模式
+    wx.request({
+      url: this.API_BASE + '/api/parse',
+      method: 'POST',
+      data: { url },
+      header: { 'Content-Type': 'application/json' },
+      success: (res) => {
+        const data = res.data;
+        if (data && data.success && data.video && data.video.url) {
+          this.setData({
+            isResolving: false,
+            videoSrc: data.video.url,
+            processStatusText: '',
+          });
+          wx.showToast({ title: '解析成功', icon: 'success' });
+          setTimeout(() => this.getVideoDisplayRect(), 800);
+        } else {
+          this.fallbackToMock(url);
+        }
+      },
+      fail: () => {
+        this.fallbackToMock(url);
+      },
+    });
+  },
+
+  // API 失败时降级到 mock
+  fallbackToMock(url) {
+    this.setData({
+      isResolving: false,
+      videoSrc: url,
+      processStatusText: '',
+    });
+    wx.showToast({ title: '演示模式', icon: 'none' });
+    setTimeout(() => this.getVideoDisplayRect(), 800);
   },
 
   // ====== 视频播放器事件 ======
