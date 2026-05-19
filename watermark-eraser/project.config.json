@@ -1,5 +1,5 @@
 {
-  "appid": "wx84ec7a219135554a",
+  "appid": "wxf768bd0430b3fa90",
   "projectname": "video-watermark-remover",
   "description": "视频去水印工具 - 抖音/快手/豆包/即梦等全平台支持",
   "setting": {
@@ -15,5 +15,6 @@
     "ignoreDevUnusedFiles": true
   },
   "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
   "condition": {}
 }

@@ -1,0 +1,9 @@
+{
+  "name": "processVideo",
+  "version": "1.0.0",
+  "description": "视频去水印处理云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

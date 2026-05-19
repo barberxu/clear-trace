@@ -1,0 +1,9 @@
+{
+  "name": "parseVideo",
+  "version": "1.0.0",
+  "description": "解析视频URL云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}
